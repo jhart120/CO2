@@ -140,12 +140,29 @@
       .catch(function () { show('error'); });
   }
 
+  // A real QR scan comes from a phone with an up-to-date browser.
+  // Bots often claim to be old desktop browsers (for example Chrome 45
+  // on Windows 7). Everything that is not a modern phone gets the button.
+  function isModernPhone() {
+    var ua = navigator.userAgent;
+    var ios = ua.match(/(?:iPhone|iPod).*? OS (\d+)_/);
+    if (ios) return Number(ios[1]) >= 15;            // iOS 15 (2021) or newer
+    if (/Android/i.test(ua)) {
+      var chrome = ua.match(/(?:Chrome|CriOS)\/(\d+)/);
+      var firefox = ua.match(/Firefox\/(\d+)/);
+      if (chrome) return Number(chrome[1]) >= 110;   // Chrome 110 (2023) or newer
+      if (firefox) return Number(firefox[1]) >= 110;
+      return /SamsungBrowser\/(\d+)/.test(ua) && Number(ua.match(/SamsungBrowser\/(\d+)/)[1]) >= 20;
+    }
+    return false;
+  }
+
   function start() {
-    // Send by itself only for a fresh scan that a person is looking at.
-    // A reloaded or restored browser tab shows a button instead.
+    // Send by itself only for a fresh scan, on a modern phone, that a
+    // person is looking at. Everything else shows the "Send report" button.
     var fresh = navType() === 'navigate';
-    if (looksLikeBot()) { show('ready'); return; }
-    if (fresh && document.visibilityState === 'visible') { send(); }
+    var visible = document.visibilityState === 'visible';
+    if (!looksLikeBot() && isModernPhone() && fresh && visible) { send(); }
     else { show('ready'); }
   }
 
