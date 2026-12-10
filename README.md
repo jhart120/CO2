@@ -6,11 +6,13 @@ This page lets anyone report that the sparkling water dispenser in the Westminst
 
 1. A person scans the QR code (or taps the NFC sticker) on the dispenser.
 2. Their phone opens `index.html` from this repository, through GitHub Pages.
-3. The page asks a Google Apps Script web app to send the alert.
+3. The page sends a POST request to a Google Apps Script web app. A plain visit to the web app link sends nothing.
 4. The script sends an email from the owner's WTS Google account to the address in its `ALERT_EMAIL` setting. That address can be a Slack channel's email address.
 5. The page shows "Thank you!"
 
 The script sends no more than one alert per hour. If someone scans during that hour, the page tells them that staff already know.
+
+To prevent false alerts, the page sends by itself only after a fresh scan that a person is looking at. If a browser tab reloads or reopens the page, or a search engine visits it, the page shows a "Send report" button instead. Each email lists the browser and how the page was loaded, so you can trace any false alert.
 
 ## Files
 
@@ -19,7 +21,7 @@ The script sends no more than one alert per hour. If someone scans during that h
 | `index.html` | The page people see. It holds the Apps Script link in `ENDPOINT`. |
 | `README.md` | This file. |
 
-The Apps Script code (`Code.gs` and `Index.html`) is in the Apps Script project "CO2 Alert - Student Pantry," owned by jhart@wts.edu. It is not in this repository.
+The Apps Script code (`Code.gs`) is in the Apps Script project "CO2 Alert - Student Pantry," owned by jhart@wts.edu. It is not in this repository.
 
 ## Testing
 
